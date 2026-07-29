@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["cargo", "rust-toolchain", "github-actions"],
+  "rebaseWhen": "behind-base-branch",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
+  "packageRules": [
+    {
+      "description": "Let crate releases stabilize before opening PRs",
+      "matchDatasources": ["crate"],
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}
