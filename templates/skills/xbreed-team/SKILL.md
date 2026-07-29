@@ -25,6 +25,22 @@ Cleanup: there is no TeamDelete. Releasing the team = sending each teammate
 SendMessage({to: <name>, message: {type: "shutdown_request", reason: ...}})
 and acknowledging their shutdown_approved.
 
+## Scratch working directory (team cwd)
+
+Judge-orchestrated runs work in an isolated **scratch checkout**, NOT per-agent git worktrees. Before spawning teammates, create it and `cd` in:
+
+```bash
+ORIGIN_URL=$(git remote get-url origin)
+SCRATCH=$(mktemp -d "/tmp/xbreed-team-XXXXXX")
+git clone --no-hardlinks . "$SCRATCH"
+cd "$SCRATCH" && git remote set-url origin "$ORIGIN_URL"
+git checkout -b "xbreed-team/<topic>-<ts>"
+```
+
+All teammates operate inside `$SCRATCH`. Do NOT spawn agents with `isolation: "worktree"`.
+
+**Model routing (locked):** the judge (this session) runs on Fable 5; every dispatched teammate runs on Sonnet (`model: "sonnet"`) — the intermediary that delegates to codex. Codex delegations via `xask … codex` are unchanged.
+
 ## Step 3 — Parse the prompt
 
 The user's prompt is:
@@ -42,7 +58,7 @@ When you decide a sub-role is needed, spawn it as a **persistent team member**:
 Agent(
   subagent_type="scout" | "reviewer" | "labrat",
   name="<unique teammate name>",
-  model="sonnet" | "haiku",
+  model="sonnet",
   prompt="<task brief with mandatory xask gate and peer roster>"
 )
 ```
@@ -162,6 +178,19 @@ Only when the user explicitly asks for cleanup:
 4. Confirm cleanup succeeded — there is no TeamDelete; acknowledged shutdowns are the full cleanup.
 
 If a teammate doesn't acknowledge shutdown, wait another turn and retry. Do not force-kill.
+
+## Terminal step — commit + push (mandatory)
+
+When the frontier is reached (or the run completes), the judge's LAST act is to commit and push from the scratch dir, then discard it:
+
+```bash
+git add -A
+git commit -m "xbreed-team: <one-line summary of the frontier result>"
+git push -u origin "xbreed-team/<topic>-<ts>"
+cd - >/dev/null && rm -rf "$SCRATCH"
+```
+
+The orchestration ends with a pushed branch — not a dirty tree the user has to clean up.
 
 ## Step 7 — Emit a brief status after initialization
 

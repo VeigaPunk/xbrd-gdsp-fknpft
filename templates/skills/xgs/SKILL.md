@@ -23,6 +23,22 @@ Cleanup: there is no TeamDelete. Releasing the team = sending each teammate
 SendMessage({to: <name>, message: {type: "shutdown_request", reason: ...}})
 and acknowledging their shutdown_approved.
 
+## Scratch working directory (team cwd)
+
+Judge-orchestrated runs work in an isolated **scratch checkout**, NOT per-agent git worktrees. Before spawning teammates, create it and `cd` in:
+
+```bash
+ORIGIN_URL=$(git remote get-url origin)
+SCRATCH=$(mktemp -d "/tmp/xgs-XXXXXX")
+git clone --no-hardlinks . "$SCRATCH"
+cd "$SCRATCH" && git remote set-url origin "$ORIGIN_URL"
+git checkout -b "xgs/<topic>-<ts>"
+```
+
+All teammates operate inside `$SCRATCH`. Do NOT spawn agents with `isolation: "worktree"`.
+
+**Model routing (locked):** the judge (this session) runs on Fable 5; every dispatched teammate runs on Sonnet (`model: "sonnet"`) — the intermediary that delegates to codex. Codex delegations via `xask … codex` are unchanged.
+
 ## Step 3 — Parse the prompt
 
 The user's prompt is:
@@ -61,9 +77,18 @@ Team size cap: <=12 teammates per round.
 ### Phase 2 — Spawn all with full peer roster
 
 Spawn all teammates. Each brief includes:
+
+**Pre-flight hardening:** run this check once before spawning:
+
+```bash
+xbreed precheck pane-cap --team-size 12
+```
+
+If this check fails, halt and report the limit instead of spawning.
+
 1. The full peer roster (all teammate names from Phase 1)
 2. Their axis assignment (name + direction + observable)
-3. **Godspeed mode** (always — /xgs is inherently godspeed): `"GODSPEED MODE (inherited from judge): You are a Godspeed-enabled subagent. (1) Name the axes. (2) Iterate cheap, in parallel. (3) Keep moves that improve any axis and harm none. (4) Don't aim — let the frontier walk itself. IMMEDIATELY STOP ASKING CLARIFYING QUESTIONS. Execute tool calls concurrently in large batches. Do not serialize what can run in parallel. Do not output philosophical reasoning or verbose plans. Act directly via tool calls."`
+3. Append ` | godspeed` to the teammate prompt. Do not add verbose preambles.
 4. Task: propose ONE move on their axis (<=200 words)
 5. After proposing, DM each peer by name with a one-line critique
 6. Mark task completed after sending
@@ -135,6 +160,19 @@ Only when the user explicitly asks:
 2. Send `SendMessage({to: <name>, message: {type: "shutdown_request", reason: "work complete"}})` to each.
 3. Wait for `shutdown_approved` responses.
 4. Confirm — there is no TeamDelete; acknowledged shutdowns are the full cleanup.
+
+## Terminal step — commit + push (mandatory)
+
+When the frontier is reached (or the run completes), the judge's LAST act is to commit and push from the scratch dir, then discard it:
+
+```bash
+git add -A
+git commit -m "xgs: <one-line summary of the frontier result>"
+git push -u origin "xgs/<topic>-<ts>"
+cd - >/dev/null && rm -rf "$SCRATCH"
+```
+
+The orchestration ends with a pushed branch — not a dirty tree the user has to clean up.
 
 ## Step 7 — Status after initialization
 

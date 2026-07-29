@@ -53,6 +53,7 @@ fn main() -> anyhow::Result<()> {
             gpt55,
             json,
             output_last_message,
+            read_only,
         } => {
             let loadout = if with.is_empty() {
                 xbreed::loadout::Loadout::empty()
@@ -70,6 +71,7 @@ fn main() -> anyhow::Result<()> {
                 gpt55,
                 json,
                 output_last_message.as_deref(),
+                read_only,
             )?;
             print!("{out}");
             Ok(())
@@ -83,6 +85,10 @@ fn main() -> anyhow::Result<()> {
                 xbreed::precheck::CapResult::TmuxUnavailable => {
                     println!("tmux not detected, cap check skipped");
                     Ok(())
+                }
+                xbreed::precheck::CapResult::HardCapExceeded { requested, max } => {
+                    eprintln!("team_size {requested} exceeds hard cap {max}");
+                    std::process::exit(1);
                 }
                 xbreed::precheck::CapResult::Fail {
                     panes_in_use,
