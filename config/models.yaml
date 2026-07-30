@@ -1,3 +1,11 @@
+kimi:
+  # 2026-07-30 user directive: all dispatched agents run Kimi 2.6 Coding
+  # highspeed; the-judge and the-planner run Kimi K3.
+  default: kimi-2.6-coding
+  effort: highspeed
+  roles:
+    the-judge: kimi-k3
+    the-planner: kimi-k3
 claude:
   default: opus
   effort: xhigh
