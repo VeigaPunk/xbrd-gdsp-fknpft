@@ -15,7 +15,9 @@ to kill source-of-truth ambiguity; recover a historical snapshot via
 | **reviewer** | sonnet · medium | Surgical code reviewer. Finds the bug that ships to prod. Delegates to Codex always. | `xask --gpt55 --gs -e low codex` (gpt-5.6-sol + fast_mode + reasoning=low, uniform codex lane per 2026-04-24) |
 | **labrat** | sonnet · medium | Expendable single-shot probe. Tests one hypothesis cheap and fast. State nuked on despawn. | `xask --spark --gs codex` (default), `xask --effort high --gs codex` when spark is insufficient |
 | **connector** | sonnet · medium | Cross-axis pattern matcher. Sees the whole table, calls out unusual connections and second-order effects. Breadth over depth. | `xask --effort medium codex` (no `--gs`; avoids double-godspeed frame on pontification-prone lane), `advisor()` for reasoning |
+<!-- Temporarily disabled pending polish.
 | **distiller** | sonnet · medium | Deduplicates N parallel findings, flags contradictions, assigns confidence scores. Text synthesis with optional tool verification. Sits between workers and the-judge. | Spawned after peer DMs land, before judge Pareto filter; persistent across rounds |
+-->
 | **executor** | sonnet · medium | Writes code, runs tests, returns results. Stateless by default — scoped to one subtask. | `xask --spark --gs codex` (Layer-1 gate), `advisor()` for reasoning |
 | **simplifier** | sonnet · medium | YAGNI enforcer. Finds what to delete. If removing it passes all tests, it was dead. | Direct analysis + deletion verification |
 | **the-revenger** | sonnet · medium | Reverse engineering specialist. Maps behavior, infers intent, reproduces functionality. Godspeeded by default. 4-phase RECON/PROBE/MODEL/BUILD protocol. | `xask --gpt55 --gs -e high codex` for RECON (gpt-5.6-sol + fast_mode + reasoning=high, uniform codex lane per 2026-04-24); for deep single-file RE, skip xask and use advisor() |

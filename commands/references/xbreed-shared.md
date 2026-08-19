@@ -102,7 +102,9 @@ construction. Skipping connector is a structural gap, not a speed optimization.
 | Empirical probes | `labrat` | sonnet · medium | `xask --spark --gs codex` | All |
 | Code execution | `executor` | sonnet · medium | `xask --spark --gs codex` | All |
 | Cross-axis patterns | `connector` | sonnet · medium | via Bash tool — xask is a shell CLI on PATH, not a native tool: `xask --effort medium codex` (primary; no `--gs` — avoids double-godspeed frame on pontification-prone lane) → **sonnet in-session** (fallback — composes from Grep/Read within the reasoning cap; emit `obs: xask BLOCKED [exact stderr]` only after that Bash invocation actually runs and errors) | All |
+<!-- Temporarily disabled pending polish.
 | Synthesis, dedup | `distiller` | sonnet · medium | in-session | All |
+-->
 | Deletion, YAGNI | `simplifier` | sonnet · medium | CC native | All |
 | Reverse engineering | `the-revenger` | sonnet · medium | `xask --gpt55 --gs -e high codex` for RECON (gpt-5.6-sol high, uniform lane per 2026-04-24); skip xask for in-repo single-file RE and use advisor() instead | All |
 | Security auditing | `sentinel` | sonnet · medium | `xask --gpt55 --gs -e low codex` + `xask --effort medium --gs codex` for CVE prior art | All |
