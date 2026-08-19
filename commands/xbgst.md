@@ -94,7 +94,7 @@ Axis → profile mapping (see `~/.claude/commands/references/xbreed-shared.md` f
 - Empirical probes → `labrat` — `xask --spark --gs codex`
 - Code execution → `executor` — `xask --spark --gs codex`
 - Cross-axis patterns → `connector` — `xask --effort medium codex`
-- Synthesis, dedup → `distiller` — in-session
+- Synthesis, dedup → `distiller` — `xask --spark --gs codex`
 - Complexity reduction → `simplifier` — CC native
 
 Cap: <=12 teammates per round.
@@ -112,6 +112,7 @@ Each brief includes:
 | `scout` | `Your FIRST tool call MUST be Bash: xask --effort medium --gs codex '<research question>'. No other tool before xask returns.` |
 | `reviewer` | `Your FIRST tool call MUST be Bash: xask --gpt55 --gs -e low codex '<review question>'. No other tool before xask returns.` |
 | `labrat` | `Your FIRST tool call MUST be Bash: xask --spark --gs codex '<probe hypothesis>'. No other tool before xask returns.` |
+| `distiller` | `Your FIRST tool call MUST be Bash: xask --spark --gs codex '<synthesis task>'. No other tool before xask returns.` |
 | `executor` | `Your FIRST tool call MUST be Bash: xask --spark --gs codex '<task>'. No other tool before xask returns.` |
 | `connector` | `Your FIRST tool call MUST be Bash: xask --effort medium codex '<pattern question>'. No other tool before xask returns.` |
 | `the-revenger` | `Your FIRST tool call MUST be Bash: xask --gpt55 --gs -e high codex '<RECON / surface enumeration question>'. No other tool before xask returns.` |
@@ -119,7 +120,7 @@ Each brief includes:
 | `critic` | `Your FIRST tool call MUST be Skill(skill='heuer-planning') — this is Layer 0. After the skill loads, your SECOND tool call MUST be Bash: xask --gpt55 --gs -e low codex '<design review question>'. No other tool before xask returns.` |
 | `mutation-tester` | `Your FIRST tool call MUST be Bash, EITHER (a) xask --spark --gs codex '<generate mutation>' for ≤4 targets OR (b) xask --effort high --gs codex '<generate N mutations of <fn>; vary angle>' for ≥5 targets. No other tool before xask returns.` |
 | `the-planner` | `Your FIRST tool call MUST be Skill(skill='wwkd') — this is Layer 0. NO Layer-1 xask gate.` |
-| `simplifier`/`distiller`/`scribe` | No xask gate, no Layer 0 skill load. |
+| `simplifier`/`scribe` | No xask gate, no Layer 0 skill load. |
 
 Also include Layers 2–4 verbatim in each brief (raw-quote gate, fallback, confidence) per `xbreed-shared.md §xask Gate (4 layers)`.
 
@@ -149,7 +150,7 @@ Agent(
   team_name="<team>",
   name="ccs-distiller",
   model="sonnet",
-  prompt="You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag cross-model contradictions (codex vs claude), assign confidence. DO NOT rewrite, summarize, or absorb any line beginning with `evidence:` — copy it verbatim, byte-for-byte, into the corresponding move in your synthesis output. This is a structural requirement, not guidance; the Pareto filter reads the field post-synthesis. SendMessage your synthesis to the judge (team lead) when done. |godspeed"
+  prompt="Your FIRST tool call MUST be Bash: xask --spark --gs codex '<synthesis task>'. No other tool before xask returns. You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag cross-model contradictions (codex vs claude), assign confidence. DO NOT rewrite, summarize, or absorb any line beginning with `evidence:` — copy it verbatim, byte-for-byte, into the corresponding move in your synthesis output. This is a structural requirement, not guidance; the Pareto filter reads the field post-synthesis. SendMessage your synthesis to the judge (team lead) when done. | godspeed"
 )
 ```
 

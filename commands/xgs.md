@@ -85,7 +85,7 @@ Axis → profile mapping (see `~/.claude/commands/references/xbreed-shared.md` f
 - Empirical probes → `labrat` (sonnet)
 - Code execution → `executor` (sonnet)
 - Cross-axis patterns → `connector` (sonnet)
-- Synthesis, dedup → `distiller` (sonnet)
+- Synthesis, dedup → `distiller` (sonnet) — `xask --spark --gs codex`
 - Planning, Phase 0, WWKD sequencing → `the-planner` (sonnet, Layer-0 wwkd skill load)
 - Complexity reduction → `simplifier` (sonnet)
 
@@ -101,7 +101,7 @@ Each brief includes:
 5. After proposing, DM each peer by name with one-line critique
 6. Mark task completed
 
-**No xask gate.** Teammates use CC native tools. This is the all-Claude fast path.
+**No xask gate except distiller.** Teammates use CC native tools; distiller uses `xask --spark --gs codex` before synthesizing.
 
 Epistemic constraints and divergence mandate: see `~/.claude/commands/references/xbreed-shared.md`.
 
@@ -117,7 +117,7 @@ Agent(
   team_name="<team>",
   name="ccs-distiller",
   model="sonnet",
-  prompt="You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag contradictions, assign confidence. SendMessage your synthesis to the judge (team lead) when done."
+  prompt="Your FIRST tool call MUST be Bash: xask --spark --gs codex '<synthesis task>'. No other tool before xask returns. You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag contradictions, assign confidence. SendMessage your synthesis to the judge (team lead) when done. | godspeed"
 )
 ```
 

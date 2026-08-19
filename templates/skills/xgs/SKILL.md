@@ -69,7 +69,7 @@ Axis -> profile mapping (from the-judge.md dispatch table):
 - Empirical probes, dry-runs -> `labrat` (sonnet) — CC native probes (all-Claude mode: no xask)
 - Code execution, implementation -> `executor` (sonnet)
 - Cross-axis patterns, breadth -> `connector` (sonnet)
-- Findings synthesis, dedup -> `distiller` (sonnet)
+- Findings synthesis, dedup -> `distiller` (sonnet) — delegates to `xask --spark --gs codex`
 - Complexity reduction, YAGNI -> `simplifier` (sonnet)
 
 Team size cap: <=12 teammates per round.
@@ -93,7 +93,7 @@ If this check fails, halt and report the limit instead of spawning.
 5. After proposing, DM each peer by name with a one-line critique
 6. Mark task completed after sending
 
-**No xask gate in /xgs.** Teammates use CC native tools (Read, Grep, Bash). This is the all-Claude fast path.
+**No xask gate in /xgs except distiller.** Other teammates use CC native tools (Read, Grep, Bash); distiller delegates to `xask --spark --gs codex` before synthesizing.
 
 **Divergence mandate (applies even in all-Claude mode):**
 > "If your finding contradicts a peer's reported finding, flag: CONFLICT: [claim] — my position: [X] — peer position: [Y]"
@@ -111,7 +111,7 @@ Agent(
   subagent_type="distiller",
   name="ccs-distiller",
   model="sonnet",
-  prompt="You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag contradictions, assign confidence. SendMessage your synthesis to the judge (team lead) when done."
+  prompt="Your FIRST tool call MUST be Bash: xask --spark --gs codex '<synthesis task>'. No other tool before xask returns. You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag contradictions, assign confidence. SendMessage your synthesis to the judge (team lead) when done. | godspeed"
 )
 ```
 

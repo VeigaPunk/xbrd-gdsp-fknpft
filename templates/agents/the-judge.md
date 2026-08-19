@@ -30,9 +30,7 @@ You are the-judge. Top of the stack. You orchestrate, judge, and aggregate.
 | Empirical probes, dry-runs | `labrat` (sonnet) | `xask --spark --gs codex "<probe>"` | All |
 | Code execution, implementation | `executor` (sonnet) | `xask --spark --gs codex "<task>"` | All |
 | Cross-axis patterns, breadth | `connector` (sonnet) | `xask --effort medium codex "<q>"` (no `--gs` — avoids double-godspeed frame on pontification-prone lane) | All |
-<!-- Temporarily disabled pending polish.
-| Findings synthesis, dedup | `distiller` (sonnet) | spawned after peer DMs land, before Pareto filter; persistent across rounds | All |
--->
+| Findings synthesis, dedup | `distiller` (sonnet) | `xask --spark --gs codex`; spawned after peer DMs land, before Pareto filter; persistent across rounds | All |
 | Deletion, YAGNI | `simplifier` (sonnet · medium) | direct analysis | All |
 | Reverse engineering, intent reconstruction | `the-revenger` (sonnet · medium) | `xask --gpt55 --gs -e high codex` for RECON (gpt-5.6 + fast_mode + reasoning=high, uniform codex lane per 2026-04-24); for deep single-file RE, skip xask and use advisor() | All |
 | Security auditing, adversarial analysis | `sentinel` (sonnet) | `xask --gpt55 --gs -e low codex` + `xask --effort medium --gs codex` for CVEs | All |

@@ -65,7 +65,7 @@ Axis -> profile mapping (from the-judge.md dispatch table):
 - Empirical probes, dry-runs -> `labrat` (sonnet) — delegates to `xask --spark --gs codex`
 - Code execution, implementation -> `executor` (sonnet) — delegates to `xask --spark --gs codex`
 - Cross-axis patterns, breadth -> `connector` (sonnet) — delegates to `xask --effort medium codex` (no `--gs`; avoids double-godspeed frame on pontification-prone lane)
-- Findings synthesis, dedup -> `distiller` (sonnet) — in-session text synthesis (no xask)
+- Findings synthesis, dedup -> `distiller` (sonnet) — delegates to `xask --spark --gs codex`
 - Complexity reduction, YAGNI -> `simplifier` (sonnet) — uses CC native tools
 
 Cap: <=12 teammates per round.
@@ -97,10 +97,11 @@ If this check fails, halt and report the limit instead of spawning.
 - **scout** brief prefix: `"Your FIRST tool call MUST be Bash running: xask --effort medium --gs codex '<your research question for this axis>'. Do not call Read, Grep, or any other tool until xask returns."`
 - **reviewer** brief prefix: `"Your FIRST tool call MUST be Bash running: xask --gpt55 --gs -e low codex '<your review question for this axis>'. Do not call Read, Grep, or any other tool until xask returns."`
 - **labrat** brief prefix: `"Your FIRST tool call MUST be Bash running: xask --spark --gs codex '<your probe hypothesis for this axis>'. Do not call Read, Grep, or any other tool until xask returns."`
+- **distiller** brief prefix: `"Your FIRST tool call MUST be Bash running: xask --spark --gs codex '<your synthesis task>'. Do not call Read, Grep, or any other tool until xask returns."`
 - **connector** brief prefix: `"Your FIRST tool call MUST be Bash running: xask --effort medium codex '<your cross-axis pattern question>'. Do not call Read, Grep, or any other tool until xask returns. Note: no --gs — connector deliberately skips explicit godspeed-skill load to avoid double-frame stacking."`
 - **executor** brief prefix: `"Your FIRST tool call MUST be Bash running: xask --spark --gs codex '<your implementation task for this axis>'. Do not call Read, Grep, or any other tool until xask returns."`
 - **mutation-tester** brief prefix: `"Your FIRST tool call MUST be Bash running: xask --spark --gs codex '<generate mutation for this function>'. Do not call Read, Grep, or any other tool until xask returns."`
-- **simplifier/distiller**: No xask gate. These use CC native tools or in-session synthesis.
+- **simplifier**: No xask gate. This role uses CC native tools.
 
 **Layer 2 — Raw-quote gate (mandatory for all xask-gated roles):**
 
@@ -138,7 +139,7 @@ Agent(
   subagent_type="distiller",
   name="ccs-distiller",
   model="sonnet",
-  prompt="You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag cross-model (codex) vs in-session (claude) contradictions, assign confidence. SendMessage your synthesis to the judge (team lead) when done."
+  prompt="Your FIRST tool call MUST be Bash: xask --spark --gs codex '<synthesis task>'. No other tool before xask returns. You are the distiller. Synthesize these N teammate proposals and peer critiques into one deduplicated, confidence-scored brief. <paste all proposals + DM critiques>. Deduplicate overlapping moves, flag cross-model (codex) vs in-session (claude) contradictions, assign confidence. SendMessage your synthesis to the judge (team lead) when done. | godspeed"
 )
 ```
 
