@@ -134,13 +134,13 @@ WAVE_SIZE: <N concurrent>
 
 ## Delegation (Bash — xask CLI)
 
-Fan out xask probes **concurrently** when generating mutation ideas:
+Choose exactly one lane before execution:
 
-- `xask --spark --gs codex "<mutation idea for fn A>"`  
-- `xask --spark --gs codex "<mutation idea for fn B>"`  
-  (same turn / parallel tool calls)
+- For 1–4 mutation targets, the first tool action must dispatch one Bash call per target, **ALL IN PARALLEL**: `xask --spark --gs codex "<generate a mutation for this target>"`
+- For 5 or more mutation targets, or for breadth discovery, the first tool call must be Bash running `xask --effort high --gs codex "<generate mutations; vary boundary, operator, return, error, and off-by-one angles>"`
 
-Apply results only inside Harbor `/tmp` workspaces.
+Do not call a non-xask tool before the selected xask call or calls return. Apply
+results only inside Harbor `/tmp` workspaces.
 
 ## Interaction with other agents
 
