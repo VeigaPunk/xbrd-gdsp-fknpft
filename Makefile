@@ -32,7 +32,7 @@ verify-repo:
 	@echo "verify: tests/xask_gemini_effort_transport.sh"; bash tests/xask_gemini_effort_transport.sh
 	@echo "verify: tests/xask_cross_model_divergence.sh"; bash tests/xask_cross_model_divergence.sh
 	@echo "verify: scripts/verify-routing.sh"; bash scripts/verify-routing.sh
-	@echo "verify: scripts/verify-docs.sh"; bash scripts/verify-docs.sh
+	@echo "verify: scripts/verify-docs.sh --repo"; bash scripts/verify-docs.sh --repo
 	@echo "verify: tests/routing_drift_mutation.sh"; bash tests/routing_drift_mutation.sh
 
 ## verify-install: home-state checks (symlinks, binaries, dispatch copies, axis schema)

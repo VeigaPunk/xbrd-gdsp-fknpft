@@ -24,9 +24,9 @@ trap 'restore; NOW_SHA=$(sha256sum "$AGENTS_MD" 2>/dev/null | awk "{print \$1}" 
 cd "$REPO_ROOT"
 
 # Step 1 — baseline verify-docs must pass
-if ! ./scripts/verify-docs.sh >/dev/null 2>&1; then
-  echo "FAIL: baseline scripts/verify-docs.sh did not pass" >&2
-  ./scripts/verify-docs.sh >&2 || true
+if ! ./scripts/verify-docs.sh --repo >/dev/null 2>&1; then
+  echo "FAIL: baseline scripts/verify-docs.sh --repo did not pass" >&2
+  ./scripts/verify-docs.sh --repo >&2 || true
   exit 1
 fi
 echo "STEP 1 OK: baseline verify-docs passed"
@@ -61,7 +61,7 @@ fi
 
 # Step 3 — verify-docs must fail, and stderr/stdout must carry DRIFT diagnostic
 set +e
-OUT=$(./scripts/verify-docs.sh 2>&1)
+OUT=$(./scripts/verify-docs.sh --repo 2>&1)
 STATUS=$?
 set -e
 
@@ -93,7 +93,7 @@ echo "STEP 3 OK: DRIFT caught — expected $MODEL, actual $MUT_MODEL"
 mv "$BAK" "$AGENTS_MD"
 trap - EXIT INT TERM HUP
 
-if ! ./scripts/verify-docs.sh >/dev/null 2>&1; then
+if ! ./scripts/verify-docs.sh --repo >/dev/null 2>&1; then
   echo "FAIL: baseline did not re-pass after restore — repo state diverged" >&2
   exit 1
 fi

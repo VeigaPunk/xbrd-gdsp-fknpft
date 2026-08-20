@@ -7,14 +7,40 @@ SSOT="$REPO_ROOT/commands/references/xbreed-shared.md"
 # Canonical agent definitions live in ~/.claude/agents/
 # (user directive 2026-04-17 — repo templates/ dir removed to kill ambiguity).
 # The xbgst slash-command skill lives at commands/xbgst.md in-repo.
-AGENTS_DIR="${XBREED_AGENTS_DIR:-$HOME/.claude/agents}"
+#
+# Default mode audits the installed agent copies. --repo is the closed,
+# home-independent mode used by verify-repo; tracked templates are validated by
+# scripts/verify-routing.sh and are deliberately not duplicated here.
+usage() {
+  echo "Usage: scripts/verify-docs.sh [--repo]" >&2
+}
+
+if (( $# > 1 )); then
+  usage
+  exit 2
+fi
 
 COPY_FILES=(
   "$REPO_ROOT/AGENTS.md"
-  "$AGENTS_DIR/the-judge.md"
-  "$AGENTS_DIR/connector.md"
   "$REPO_ROOT/commands/xbgst.md"
 )
+
+case "${1:-}" in
+  "")
+    AGENTS_DIR="${XBREED_AGENTS_DIR:-$HOME/.claude/agents}"
+    COPY_FILES+=(
+      "$AGENTS_DIR/the-judge.md"
+      "$AGENTS_DIR/connector.md"
+    )
+    ;;
+  --repo)
+    # Closed repository mode: intentionally ignore HOME and XBREED_AGENTS_DIR.
+    ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac
 
 # Extract canonical connector routing from SSoT routing table (connector row)
 # Use -F (fixed string) to match the literal pipe character at line start.
