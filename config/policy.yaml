@@ -7,7 +7,7 @@ allow_tools:
 
 deny_tools: []
 
-# Legacy bash deny-patterns retained as reference only (inert under allow_list).
+# The wildcard admits every tool; Bash deny patterns still apply after admission.
 deny_bash_patterns:
   # filesystem nukes
   - '\brm\s+-rf\s+/(\s|$)'

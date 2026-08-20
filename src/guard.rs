@@ -32,6 +32,12 @@ impl DecisionOut {
     }
 }
 
+fn tool_is_allowed(allow_tools: &[String], tool: &str) -> bool {
+    allow_tools
+        .iter()
+        .any(|entry| entry == "*" || entry == tool)
+}
+
 pub struct Engine {
     mode: String,
     deny_bash: RegexSet,
@@ -57,14 +63,9 @@ impl Engine {
 
     pub fn evaluate(&self, tool: &str, args: &[String]) -> DecisionOut {
         // Allow-list mode: default deny unless tool is explicitly allowed.
-        if self.mode == "allow_list" {
-            let allowed = self.allow_tools.iter().any(|t| t == tool);
-            if !allowed {
-                return DecisionOut::deny(format!(
-                    "tool {tool} not in allow_tools (mode: allow_list)"
-                ));
-            }
-            // Allowed tools still go through bash pattern checks below.
+        // Admitted tools still go through the deny checks below.
+        if self.mode == "allow_list" && !tool_is_allowed(&self.allow_tools, tool) {
+            return DecisionOut::deny(format!("tool {tool} not in allow_tools (mode: allow_list)"));
         }
         // Deny-list gates (run in both modes)
         if self.deny_tools.iter().any(|t| t == tool) {
@@ -107,7 +108,7 @@ pub fn evaluate_from_json(input_json: &str, policy: &Policy) -> Result<String> {
     // Skip the expensive RegexSet compile for deny_bash_patterns.
     if input.tool_name != "Bash" {
         let out = if policy.mode == "allow_list"
-            && !policy.allow_tools.iter().any(|t| t == &input.tool_name)
+            && !tool_is_allowed(&policy.allow_tools, &input.tool_name)
         {
             DecisionOut::deny(format!(
                 "tool {} not in allow_tools (mode: allow_list)",
@@ -265,6 +266,55 @@ mod tests {
     }
 
     #[test]
+    fn allow_list_wildcard_allows_any_tool_name() {
+        let mut p = empty_policy();
+        p.mode = "allow_list".to_string();
+        p.allow_tools = vec!["*".into()];
+        let engine = Engine::from_policy(&p).unwrap();
+        assert_eq!(engine.evaluate("Read", &[]).decision, Decision::Allow);
+        assert_eq!(
+            engine.evaluate("Bash", &["ls".into()]).decision,
+            Decision::Allow
+        );
+    }
+
+    #[test]
+    fn allow_list_wildcard_still_enforces_tool_and_bash_denies() {
+        let mut p = empty_policy();
+        p.mode = "allow_list".to_string();
+        p.allow_tools = vec!["*".into()];
+        p.deny_tools = vec!["Write".into()];
+        p.deny_bash_patterns = vec![r"\brm\s+-rf\s+/".into()];
+
+        let engine = Engine::from_policy(&p).unwrap();
+        assert_eq!(engine.evaluate("Write", &[]).decision, Decision::Deny);
+        assert_eq!(
+            engine.evaluate("Bash", &["rm -rf /".into()]).decision,
+            Decision::Deny
+        );
+        assert_eq!(
+            engine.evaluate("Bash", &["ls".into()]).decision,
+            Decision::Allow
+        );
+
+        let input = r#"{"tool_name":"Write","tool_input":{}}"#;
+        let out = evaluate_from_json(input, &p).unwrap();
+        assert!(out.contains(r#""decision":"deny""#));
+    }
+
+    #[test]
+    fn allow_list_entries_are_not_partial_globs() {
+        let mut p = empty_policy();
+        p.mode = "allow_list".to_string();
+        p.allow_tools = vec!["Bash*".into()];
+        let engine = Engine::from_policy(&p).unwrap();
+        assert_eq!(
+            engine.evaluate("Bash", &["ls".into()]).decision,
+            Decision::Deny
+        );
+    }
+
+    #[test]
     fn allow_list_empty_denies_everything() {
         let mut p = empty_policy();
         p.mode = "allow_list".to_string();
@@ -304,6 +354,16 @@ mod tests {
         let input2 = r#"{"tool_name":"Read","tool_input":{}}"#;
         let out2 = evaluate_from_json(input2, &p).unwrap();
         assert!(out2.contains(r#""decision":"allow""#));
+    }
+
+    #[test]
+    fn non_bash_fast_path_honors_allow_list_wildcard() {
+        let mut p = empty_policy();
+        p.mode = "allow_list".to_string();
+        p.allow_tools = vec!["*".into()];
+        let input = r#"{"tool_name":"Write","tool_input":{}}"#;
+        let out = evaluate_from_json(input, &p).unwrap();
+        assert!(out.contains(r#""decision":"allow""#));
     }
 
     #[test]
