@@ -41,9 +41,8 @@ pub struct CodexModel {
     pub default: String,
     pub reasoning_effort: String,
     /// Codex feature flags to enable via `-c features.<name>=true` at launch.
-    /// The v0.4 default pins `fast_mode: true` (the real codex feature flag;
-    /// `service_tier=fast` from the original spec was empirically confirmed
-    /// silently-ignored by codex's TOML parser).
+    /// Non-Spark Codex launches default to `fast_mode: true`. The separate
+    /// Spark Luna lane does not use this map; it requests `service_tier=fast`.
     #[serde(default)]
     pub features: HashMap<String, bool>,
 }

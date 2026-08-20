@@ -81,11 +81,12 @@ files still reads `medium` (per earlier unified scheme work). The
 ~/.bashrc DEBUG trap maps every teammate prefix (`cco-`, `ccs-`, `cdx-`)
 to `CLAUDE_CODE_EFFORT_LEVEL=medium`; the judge keyword maps to `high`.
 
-Codex dispatches unified on gpt-5.6-sol + `features.fast_mode=true` per 2026-04-24
-pivot — one model, effort dial: review-class roles (reviewer/sentinel/critic)
+Non-Spark Codex dispatches use gpt-5.6-sol + `features.fast_mode=true` per the
+2026-04-24 pivot — one model, effort dial: review-class roles (reviewer/sentinel/critic)
 route via `xask --gpt55 --gs -e low codex`; the-revenger RECON via
 `xask --gpt55 --gs -e high codex`; labrat/executor/mutation-tester-single
-via `xask --spark --gs codex` (gpt-5.3-codex-spark, reasoning=low). Supersedes
+use the Spark lane via `xask --spark --gs codex` (`gpt-5.6-luna`, reasoning=low,
+`service_tier=fast`, no `fast_mode`). The non-Spark pivot supersedes
 the prior `--review`/`-R` and `-R -F` split now routes on the single
 codex family (`gpt-5.6-sol`) via `src/ask.rs` constants and `features.fast_mode`
 (handled by `src/ask.rs` `CODEX_55_MODEL` / `CODEX_SPARK_MODEL`).
@@ -151,11 +152,11 @@ Prefix signals where reasoning lives (the target model for xask delegation), not
 Any agent can spawn a labrat probe. Two paths:
 
 1. **Subagent spawn:** `Agent(subagent_type="labrat", name="cdx-labrat-<hypothesis>", model="sonnet", prompt="<probe>")`
-2. **Bash call:** `xask --spark codex "<probe hypothesis>"` — codex-5.3-spark, fire-and-forget
+2. **Bash call:** `xask --spark codex "<probe hypothesis>"` — Luna low effort with `service_tier=fast`, fire-and-forget
 
-**Codex-spark is the sole labrat channel (user directive 2026-04-18).** No gemini labrat delegation. The codex-5.3-spark lane is fast, cheap, and expendable enough to be the complete labrat surface — both for single probes and in-model fanout.
+**Codex Spark is the sole labrat channel (user directive 2026-04-18).** No gemini labrat delegation. The Spark lane uses `gpt-5.6-luna` with low reasoning effort and `service_tier=fast`; it is fast, cheap, and expendable enough to be the complete labrat surface — both for single probes and in-model fanout.
 
-**Codex labrat swarm (universal):** Any agent can fire a codex-spark swarm via `xask codex "Orchestrate 10 parallel labrat probes on: <hypothesis>. Vary angle per probe. Report HYPOTHESIS/METHOD/RESULT."` — 1 call runs 10 probes inside codex-spark's context. Up to 3 refire rounds (30 probes total) — independent of judge rounds.
+**Codex labrat swarm (universal):** Any agent can fire a Spark swarm via `xask --spark codex "Orchestrate 10 parallel labrat probes on: <hypothesis>. Vary angle per probe. Report HYPOTHESIS/METHOD/RESULT."` — 1 call runs 10 probes inside Luna's low-effort, fast-service-tier context. Up to 3 refire rounds (30 probes total) — independent of judge rounds.
 
 ## Distiller Spawn Template
 

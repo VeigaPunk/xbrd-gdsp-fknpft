@@ -16,7 +16,7 @@
 #
 # codex model lanes:
 #   default:       gpt-5.6-sol + fast_mode + reasoning=high (user directive 2026-04-17)
-#   --spark:       gpt-5.3-codex-spark + reasoning=low (labrat probes)
+#   --spark:       gpt-5.6-luna + reasoning=low + service_tier=fast (labrat probes)
 #   --review / -R: gpt-5.6-sol + fast_mode (reviewer/critic/sentinel default per 2026-04-18)
 #   -R --full/-F:  gpt-5.6-sol full + fast_mode (the-revenger RECON escape hatch, 1.05M ctx)
 #   --gpt55:       gpt-5.6-sol + fast_mode (xbrd-exec bench xask-arm measurement, 2026-04-24)

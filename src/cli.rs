@@ -49,8 +49,8 @@ pub enum Commands {
         /// Maps to: claude --effort, codex -c model_reasoning_effort=, gemini thinkingBudget (future)
         #[arg(short = 'e', long = "effort")]
         effort: Option<String>,
-        /// Use the fast codex-spark model with low effort (codex only).
-        /// Equivalent to: -m gpt-5.3-codex-spark + model_reasoning_effort=low
+        /// Use Luna with low effort and the fast service tier (codex only).
+        /// Equivalent to: -m gpt-5.6-luna + model_reasoning_effort=low + service_tier=fast
         #[arg(long)]
         spark: bool,
         /// Enter the review lane (codex only). By default routes to

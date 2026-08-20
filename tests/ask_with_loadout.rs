@@ -657,12 +657,16 @@ fn ask_codex_spark_wins_over_review_and_full() {
         .expect("missing -m in spark argv");
     assert_eq!(
         argv[m_idx + 1],
-        "gpt-5.3-codex-spark",
-        "spark must win over review/full and pin spark model: {argv:?}"
+        "gpt-5.6-luna",
+        "spark must win over review/full and pin Luna: {argv:?}"
     );
     assert!(
         argv.contains(&"model_reasoning_effort=low".to_string()),
         "model_reasoning_effort=low must be present on spark lane: {argv:?}"
+    );
+    assert!(
+        argv.contains(&"service_tier=fast".to_string()),
+        "service_tier=fast must be present on spark lane: {argv:?}"
     );
     assert!(
         !argv.contains(&"features.fast_mode=true".to_string()),
