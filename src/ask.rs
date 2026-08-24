@@ -252,6 +252,32 @@ pub fn warn_codex_spark_effort(effort: Option<&str>) -> bool {
     false
 }
 
+/// Wall-clock timeout for dispatch. Off unless `XASK_ALLOW_TIMEOUT=1` and
+/// `XASK_TIMEOUT_SECS` is a positive integer. Unset/`0` never falls back
+/// to a hidden ceiling.
+fn xask_timeout() -> Option<std::time::Duration> {
+    if std::env::var("XASK_ALLOW_TIMEOUT").ok().as_deref() != Some("1") {
+        return None;
+    }
+    std::env::var("XASK_TIMEOUT_SECS")
+        .ok()
+        .and_then(|s| s.parse::<u64>().ok())
+        .filter(|&n| n > 0)
+        .map(std::time::Duration::from_secs)
+}
+
+fn run_cmd(
+    mut cmd: std::process::Command,
+    timeout: Option<std::time::Duration>,
+) -> Result<std::process::Output> {
+    match timeout {
+        Some(t) => execute_with_timeout(cmd, t),
+        None => cmd
+            .output()
+            .map_err(|e| anyhow::anyhow!("failed to execute command: {e}")),
+    }
+}
+
 /// Execute a `Command` with a wall-clock timeout.
 ///
 /// Returns `Err` with an `"xask-timeout:"` marker when the process does not
@@ -262,16 +288,11 @@ pub fn warn_codex_spark_effort(effort: Option<&str>) -> bool {
 ///
 /// **Bypass surface:** this timeout only applies to calls routed through
 /// `dispatch()` → `src/ask.rs`. Agents invoking `gemini` directly via shell
-/// (Bash tool, `Agent()` native) bypass it entirely. `XASK_TIMEOUT_SECS=0`
-/// is treated as invalid and falls back to the default to prevent
-/// accidental self-DoS.
+/// (Bash tool, `Agent()` native) bypass it entirely.
 ///
-/// **Default raised 2026-04-16:** 60s → 300s. User hit the 60s ceiling on
-/// high-effort codex calls (xhigh reasoning on non-trivial prompts can
-/// exceed 60s; see m7-framing-audit-2026-04-16.md which needed
-/// XASK_TIMEOUT_SECS=540 for the ACH run). 300s is a safe ceiling that
-/// still prevents runaway processes from hanging the harness indefinitely.
-/// Override via `XASK_TIMEOUT_SECS=<seconds>` env var.
+/// **Default (2026-08-23):** no timeout. `XASK_TIMEOUT_SECS` unset or `0`
+/// runs unbounded. A positive integer is opt-in only (tests / explicit
+/// kill-on-hang). Never treat `0` as a fallback ceiling.
 pub fn execute_with_timeout(
     mut cmd: std::process::Command,
     timeout: std::time::Duration,
@@ -385,12 +406,7 @@ pub fn dispatch(
     output_last_message: Option<&Path>,
     read_only: bool,
 ) -> Result<String> {
-    let timeout_secs = std::env::var("XASK_TIMEOUT_SECS")
-        .ok()
-        .and_then(|s| s.parse::<u64>().ok())
-        .filter(|&n| n > 0)
-        .unwrap_or(300);
-    let timeout = std::time::Duration::from_secs(timeout_secs);
+    let timeout = xask_timeout();
 
     if cli == "gemini" {
         // --effort for gemini: mapped to thinkingBudget (low=512, medium=4096,
@@ -406,8 +422,7 @@ pub fn dispatch(
             );
         }
         let cmd = build_gemini(prompt, loadout);
-        let output =
-            execute_with_timeout(cmd, timeout).map_err(|e| anyhow::anyhow!("gemini: {e}"))?;
+        let output = run_cmd(cmd, timeout).map_err(|e| anyhow::anyhow!("gemini: {e}"))?;
         if output.status.success() {
             return Ok(String::from_utf8_lossy(&output.stdout).to_string());
         }
@@ -465,7 +480,7 @@ pub fn dispatch(
         }
         other => anyhow::bail!("unknown cli: {other} (expected codex|gemini)"),
     };
-    let output = execute_with_timeout(cmd, timeout)
+    let output = run_cmd(cmd, timeout)
         .map_err(|e| anyhow::anyhow!("failed to execute {cli}: {e} (is it on PATH?)"))?;
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -1022,6 +1037,7 @@ mod tests {
 
         let orig_path = std::env::var("PATH").unwrap_or_default();
         std::env::set_var("PATH", format!("{}:{}", tmp.path().display(), orig_path));
+        std::env::set_var("XASK_ALLOW_TIMEOUT", "1");
         std::env::set_var("XASK_TIMEOUT_SECS", "1");
 
         let result = super::dispatch(
@@ -1040,6 +1056,7 @@ mod tests {
 
         std::env::set_var("PATH", &orig_path);
         std::env::remove_var("XASK_TIMEOUT_SECS");
+        std::env::remove_var("XASK_ALLOW_TIMEOUT");
 
         let err = result.unwrap_err();
         assert!(
